@@ -14,16 +14,22 @@ def tambah_nilai_mahasiswa(daftar_mahasiswa: list[Mahasiswa]):
         print(f"Masukkan '{input_untuk_keluar}' untuk keluar.\n")
 
         while True:
-            nama = input("Masukkan nama: ")
+            nama = input("Masukkan nama: ").strip()
 
-            if nama == input_untuk_keluar:
+            if not nama:
+                print("Nama mahasiswa tidak boleh kosong!\n")
+                return
+
+            if nama.lower() == input_untuk_keluar:
                 print("keluar dari input data mahasiswa.")
                 return
-            if nama:
-                nama_mahasiswa = nama
-                break
 
-            print("Nama mahasiswa tidak boleh kosong!\n")
+            if not all(kata.isalpha() for kata in nama.split()):
+                print("Nama mahasiswa hanya boleh berisi huruf!\n")
+                continue
+
+            nama_mahasiswa = nama
+            break
 
         while True:
             nilai = input("Masukkan nilai: ")
@@ -48,14 +54,11 @@ def tambah_nilai_mahasiswa(daftar_mahasiswa: list[Mahasiswa]):
 
             break
 
-
         try:
             with open(nama_file, "a") as file:
-                file.writelines(f"Nama: {nama_mahasiswa} | Nilai: {nilai_mahasiswa}\n")
-        except ValueError:
-            print("Nilai tidak valid!.\n")
-        except FileNotFoundError:
-            print(f"File '{nama_file}' tidak ditemukan. Tambahkan dulu lewat menu nomor 1.\n")
+                file.write(f"Nama: {nama_mahasiswa} | Nilai: {nilai_mahasiswa}\n")
+        except OSError as e:
+            print(f"Gagal menyimpan data ke file: {e}\n")
         else:
             daftar_mahasiswa.append(Mahasiswa(nama=nama_mahasiswa, nilai=float(nilai_mahasiswa)))
             print(f"\nData {nama_mahasiswa} dengan nilai {nilai_mahasiswa} berhasil ditambahkan.")
