@@ -5,4 +5,4 @@ from typing_extensions import Any, Callable
 class Menu:
     id: str
     label: str
-    fungsi: Callable[..., Any]
+    fungsi: Callable

@@ -1,18 +1,20 @@
-from function.mahasiswa import tambah_mahasiswa, tampilkan_data_mahasiswa, tampilkan_menu_mahasiswa
+from function.mahasiswa import tambah_nilai_mahasiswa, tampilkan_data_mahasiswa, tampilkan_menu_mahasiswa
+from models.mahasiswa import Mahasiswa
 from models.menu import Menu
 
 def main():
-    daftar_mahasiswa: list[str] = []
+    daftar_mahasiswa: list[Mahasiswa] = []
 
     daftar_menu: list[Menu] = [
-        Menu(id="tambah_mahasiswa", label="Tambah Mahasiswa", fungsi=lambda: tambah_mahasiswa(daftar_mahasiswa)),
-        Menu(id="tampilkan_data_mahasiswa", label="Tampilkan Data Mahasiswa", fungsi=lambda: tampilkan_data_mahasiswa(daftar_mahasiswa))
+        Menu(id="tambah_data", label="Tambah Mahasiswa", fungsi=lambda: tambah_nilai_mahasiswa(daftar_mahasiswa)),
+        Menu(id="tampilkan_data", label="Tampilkan Data Mahasiswa", fungsi=tampilkan_data_mahasiswa)
     ]
 
-    print("Selamat datang di menu mahasisaw.\n")
+    print("Selamat datang di menu mahasiswa.")
 
     while True:
-        tampilkan_menu_mahasiswa(daftar_menu)
+        kata_kunci_untuk_keluar = "exit"
+        tampilkan_menu_mahasiswa(daftar_menu, kata_kunci_untuk_keluar)
         rentang_pilihan_menu = len(daftar_menu) + 1
 
         pilihan_menu = input(f"\nPilih menu ({1}-{rentang_pilihan_menu}): ")
@@ -24,9 +26,21 @@ def main():
                 print("Keluar dari program.")
                 break
 
-            if 0 <= indeks_pilihan <= len(daftar_menu):
+            elif 0 <= indeks_pilihan <= len(daftar_menu):
                 daftar_menu[indeks_pilihan].fungsi()
+            else:
+                print(f"\nMasukan tidak valid. Pilih rentang ({1}-{rentang_pilihan_menu})")
         else:
-            print(f"\nMasukkan tidak valid. Pilih rentang ({1}-{rentang_pilihan_menu})\n")
+            if pilihan_menu.strip().lower() == kata_kunci_untuk_keluar:
+                print("Keluar dari program.")
+                break
+
+            for menu in daftar_menu:
+                if pilihan_menu.strip().lower() == menu.id:
+                    menu.fungsi()
+                    break
+
+            else:
+                print(f"\nMasukan tidak valid. Pilih rentang ({1}-{rentang_pilihan_menu})")
 
 main()
