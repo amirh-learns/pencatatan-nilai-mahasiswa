@@ -1,14 +1,34 @@
+import json
+from json.decoder import JSONDecodeError
+import os
+
 from models.mahasiswa import Mahasiswa
 from models.menu import Menu
 
-nama_file = "nilai_mahasiswa.txt"
+nama_file = "mahasiswa.json"
+folder = "data"
 
-def tambah_nilai_mahasiswa(daftar_mahasiswa: list[Mahasiswa]):
+file_path = f"{folder}/{nama_file}"
+
+def muat_data_mahasiswa() -> list[Mahasiswa]:
+    if not os.path.exists(file_path):
+        return []
+    try:
+        with open(file_path, "r", encoding="utf-8") as file:
+            data_json = json.load(file)
+            return [
+                Mahasiswa(nama=item["nama"], nim=item["nim"], kelas=item["kelas"]) for item in data_json
+            ]
+    except (OSError, JSONDecodeError):
+        return []
+
+def tambah_data_mahasiswa():
     input_untuk_keluar = "exit"
 
     while True:
         nama_mahasiswa: str = ""
-        nilai_mahasiswa: float = 0
+        nim_mahasiswa: str = ""
+        kelas_mahasiswa: str = ""
 
         print("\n====== DATA MAHASISWA ======")
         print(f"Masukkan '{input_untuk_keluar}' untuk keluar.\n")
@@ -32,46 +52,99 @@ def tambah_nilai_mahasiswa(daftar_mahasiswa: list[Mahasiswa]):
             break
 
         while True:
-            nilai = input("Masukkan nilai: ")
+            nim = input("Masukkan NIM: ")
 
-            if not nilai:
-                print("\nNilai mahasiswa tidak boleh kosong.")
+            if not nim:
+                print("\nnim mahasiswa tidak boleh kosong.")
                 continue
 
-            if nilai == input_untuk_keluar:
+            if nim == input_untuk_keluar:
                 print("\nkeluar dari input data mahasiswa.")
                 return
 
-            try:
-                nilai_mahasiswa = float(nilai)
-            except ValueError:
-                print("\nNilai harus berupa angka.")
-                continue
-
-            if nilai_mahasiswa < 0 or nilai_mahasiswa > 100:
-                print("\nNilai mahasiswa harus berada di rentang 0-100!\n")
-                continue
+            nim_mahasiswa = nim
 
             break
 
+        while True:
+            kelas = input("Masukkan Kelas: ")
+
+            if not kelas:
+                print("\nKelas mahasiswa tidak boleh kosong.")
+                continue
+
+            if kelas == input_untuk_keluar:
+                print("\nkeluar dari input data mahasiswa.")
+                return
+
+            kelas_mahasiswa = kelas
+
+            break
+
+        mahasiswa: Mahasiswa = Mahasiswa(nama=nama_mahasiswa, nim=nim_mahasiswa, kelas=kelas_mahasiswa)
+
+        daftar_mahasiswa: list[Mahasiswa] = muat_data_mahasiswa()
+        daftar_mahasiswa.append(mahasiswa)
+
+        json_data: list[dict] = [
+            {
+                "nama": mhs.nama,
+                "nim": mhs.nim,
+                "kelas": mhs.kelas
+            } for mhs in daftar_mahasiswa
+        ]
+
         try:
-            with open(nama_file, "a") as file:
-                file.write(f"Nama: {nama_mahasiswa} | Nilai: {nilai_mahasiswa}\n")
+            folder = os.path.dirname(file_path)
+
+            if folder:
+                os.makedirs(folder, exist_ok=True)
+
+            with open(file_path, "w") as file:
+                json.dump(json_data, file, indent=4)
         except OSError as e:
             print(f"Gagal menyimpan data ke file: {e}\n")
         else:
-            daftar_mahasiswa.append(Mahasiswa(nama=nama_mahasiswa, nilai=float(nilai_mahasiswa)))
-            print(f"\nData {nama_mahasiswa} dengan nilai {nilai_mahasiswa} berhasil ditambahkan.")
+            print(f"\nData {nama_mahasiswa} dengan NIM {nim_mahasiswa} dan kelas {kelas_mahasiswa} berhasil ditambahkan.")
         finally:
-            print("Proses menyimpan data nilai mahasiswa selesai.")
+            print("Proses menyimpan data mahasiswa selesai.")
 
-def tampilkan_data_mahasiswa():
+def hapus_data_mahasiswa():
+    data: list[Mahasiswa] = muat_data_mahasiswa()
 
-    print("\n====== DAFTAR MAHASISWA ======\n")
+    tampilkan_data_mahasiswa()
+
+    data_json = [
+        {
+            "nama": mhs.nama,
+            "nim": mhs.nim,
+            "kelas": mhs.kelas
+        } for mhs in data
+    ]
+
+    pilihan = int(input("Masukkan NIM mahasiswa yang ingin dihapus: "))
+    indeks = pilihan - 1
+
+    data_json.pop(indeks)
+
+    print(f"\nData mahasiswa {data[indeks].nama} dengan NIM {data[indeks].nim} berhasil dihapus.")
 
     try:
-        with open(nama_file, "r") as file:
-            print(file.read())
+        with open(file_path, "w") as file:
+            json.dump(data_json, file, indent=4)
+    except OSError:
+        print("Error")
+
+
+
+def tampilkan_data_mahasiswa():
+    data: list[Mahasiswa] = muat_data_mahasiswa()
+
+    print("\n====== DAFTAR MAHASISWA ======")
+
+    try:
+        for i, mahasiswa in enumerate(data, start=1):
+            print(f"[{i}]. Nama: {mahasiswa.nama} | NIM: {mahasiswa.nim} | Kelas: {mahasiswa.kelas}")
     except FileNotFoundError:
         print(f"File '{nama_file}' tidak ditemukan. Tambahkan dulu lewat menu nomor 1.\n")
 

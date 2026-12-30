@@ -1,13 +1,11 @@
-from function.mahasiswa import tambah_nilai_mahasiswa, tampilkan_data_mahasiswa, tampilkan_menu_mahasiswa
-from models.mahasiswa import Mahasiswa
+from function.mahasiswa import hapus_data_mahasiswa, tambah_data_mahasiswa, tampilkan_data_mahasiswa, tampilkan_menu_mahasiswa
 from models.menu import Menu
 
 def main():
-    daftar_mahasiswa: list[Mahasiswa] = []
-
     daftar_menu: list[Menu] = [
-        Menu(id="tambah_data", label="Tambah Mahasiswa", fungsi=lambda: tambah_nilai_mahasiswa(daftar_mahasiswa)),
-        Menu(id="tampilkan_data", label="Tampilkan Data Mahasiswa", fungsi=tampilkan_data_mahasiswa)
+        Menu(id="tambah_data", label="Tambah Mahasiswa", fungsi=tambah_data_mahasiswa),
+        Menu(id="tampilkan_data", label="Tampilkan Data Mahasiswa", fungsi=tampilkan_data_mahasiswa),
+        Menu(id="hapus_data", label="Hapus Data Mahasiswa", fungsi=hapus_data_mahasiswa)
     ]
 
     print("Selamat datang di menu mahasiswa.")

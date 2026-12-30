@@ -4,4 +4,5 @@ from dataclasses import dataclass
 @dataclass
 class Mahasiswa:
     nama: str
-    nilai: float
+    nim: str
+    kelas: str
